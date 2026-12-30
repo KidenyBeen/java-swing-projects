@@ -1,0 +1,117 @@
+import javax.swing.*;
+import java.awt.*;
+import java.awt.event.*;
+import java.util.*;
+
+public class mind extends JFrame {
+
+	private JTextField input = new JTextField(10);  //랜덤 배치할 네모의 갯수를 설정하기 위한 textfield.
+	private JButton btn_r;							
+	private Vector<star> v = new Vector<star>(); //네모에 x,y좌료 값을 저장할 star 객체를 갖고 있는 제네릭 Vector
+	private int count = 0;
+	private Random random = new Random();
+	private panel p = new panel();	//다른 JPanel에서 접근하기 위해 전역 객체로 설정.
+	
+	public mind() 
+	{
+		setTitle("나만의 프로그램 만들기");
+		setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+		Container c= getContentPane();
+		c.add(p,BorderLayout.CENTER);
+		c.add(new t_panel(),BorderLayout.NORTH);
+		c.add(new b_panel(),BorderLayout.SOUTH);
+		setSize(400,400);
+		setVisible(true);
+	}
+	
+	private class panel extends JPanel //CENTER에서 네모를 그릴 paintComponent를 가진 그래픽 JPanel
+	{
+		
+		public void panel_set() // 다른 JPanel에 이벤트에서 paintComponent에 접근하기 위한 메소드.
+		{
+			repaint();
+		}
+		
+		public void paintComponent(Graphics g)
+		{
+			super.paintComponent(g);
+			setBackground(Color.white);
+			g.setColor(Color.RED);
+			for(int i =0; i < count; i++)
+			{
+				g.drawRect(v.get(i).x, v.get(i).y, 5, 5);
+			}
+		}
+	}
+	private class star // 네모에 x,y값을 갖고있을 class
+	{
+		private int x = 0;
+		private int y = 0;
+		
+		public star(int x, int y)
+		{
+			System.out.println(Integer.toString(x)+","+Integer.toString(y));
+			this.x = x;
+			this.y = y;
+		}
+		
+	}
+	
+	private class t_panel extends JPanel // 위에 NORTH위치에 있는 JPanel로 갯수 입력을 받는 이벤트와 이벤트 처리문을 갖고 있다. 
+	{
+		public t_panel()
+		{
+			setLayout(new FlowLayout());
+			JLabel label = new JLabel("네모 갯수");
+			JButton btn = new JButton("입력");
+			btn.addActionListener(new ActionListener() { //버튼 클릭시 textField에서 값을 받아와 Vector에 add해주는 이벤트 구문.
+															//리셋 버튼을 실행시키지 않고 전에 있던 값보다 더 큰 값을 집어 넣으면 이전에 있던 네모 값에서 커진 만큼에 갯수만큼
+															// 증가해서 배치된다. 필시 리셋 버튼을 눌러주어야한다.
+				@Override
+				public void actionPerformed(ActionEvent e) {
+					// TODO Auto-generated method stub
+					count = Integer.parseInt(input.getText());
+					input.setText("");
+					for(int i = 0; i < count; i++)
+					{
+						v.add(new star(random.nextInt(400),(random.nextInt(200)))); // 랜덤으로 Vector<star>에 x,y값을 지정 및 추가해주는 부분.
+						
+					}
+					p.panel_set();
+				}
+			});
+			add(label);
+			add(input);
+			add(btn);
+		}
+	}
+	private class b_panel extends JPanel // 리셋 버튼을 갖고 있는 JPanel로 위에 t_Panel에 입력 버튼으로 그려진 네모들을 리셋 시켜주는 부분.
+	{
+		public b_panel()
+		{
+			setLayout(new FlowLayout());
+			btn_r = new JButton("RESET");
+			btn_r.addActionListener(new ActionListener() {
+				
+				@Override
+				public void actionPerformed(ActionEvent e) {
+					// TODO Auto-generated method stub
+					count = 0;
+					for(int i = v.size()-1; i >=0; i--)
+					{
+						v.remove(i);
+					}
+					p.panel_set();
+				}
+			});
+			add(btn_r);
+			
+		}
+	}
+	
+	public static void main(String[] args) {
+		// TODO Auto-generated method stub
+		new mind();
+	}
+
+}
